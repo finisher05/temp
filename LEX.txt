@@ -1,0 +1,140 @@
+Write a program to implement a lexical analyser for parts of speech. Using LEX.
+
+===========================================================================
+ASSIGNMENT 3 GUIDE: LEXICAL ANALYZER FOR PARTS OF SPEECH USING LEX (FLEX)
+===========================================================================
+
+This assignment requires you to use LEX (or Flex), which is a tool used to 
+generate lexical analyzers (scanners). The lexer will read an input English 
+sentence and classify words into parts of speech (Verbs, Nouns, Pronouns, etc.).
+
+---------------------------------------------------------------------------
+1. PREREQUISITES (TOOLS NEEDED)
+---------------------------------------------------------------------------
+Since you are generating C code from a .l file, you need:
+1. Flex (Fast Lexical Analyzer Generator): To convert the .l file into C code.
+2. GCC (GNU Compiler Collection): To compile the generated C code.
+   - On Windows, you can install these via MinGW or MSYS2.
+
+---------------------------------------------------------------------------
+2. FILES TO CREATE
+---------------------------------------------------------------------------
+You only need to create one source file:
+- File name: `pos.l`
+
+---------------------------------------------------------------------------
+3. SOURCE CODE: `pos.l`
+---------------------------------------------------------------------------
+Copy the following code into your `pos.l` file. 
+
+%{
+/* 
+ * DEFINITION SECTION 
+ * This section contains C includes and header files.
+ */
+#include <stdio.h>
+%}
+
+/* 
+ * RULES SECTION 
+ * Format: [Regular Expression] { [C action code] }
+ */
+%%
+
+[\t ]+      { /* Ignore whitespaces */ }
+
+ /* Verbs */
+is|am|are|were|was|be|being|been|do|does|did|will|would|should|can|could|has|have|had|go|run|walk|play|eat { 
+    printf("%s : VERB\n", yytext); 
+}
+
+ /* Adverbs */
+very|simply|gently|quietly|calmly|angrily|quickly|fast|slowly { 
+    printf("%s : ADVERB\n", yytext); 
+}
+
+ /* Prepositions */
+to|from|behind|above|below|between|under|on|in|at|with|by { 
+    printf("%s : PREPOSITION\n", yytext); 
+}
+
+ /* Conjunctions */
+if|then|and|but|or|because|while|since { 
+    printf("%s : CONJUNCTION\n", yytext); 
+}
+
+ /* Adjectives */
+their|my|your|his|her|its|good|bad|beautiful|ugly|happy|sad { 
+    printf("%s : ADJECTIVE\n", yytext); 
+}
+
+ /* Pronouns */
+I|you|he|she|we|they|it|me|him|them|us { 
+    printf("%s : PRONOUN\n", yytext); 
+}
+
+ /* Default match for words not specified above: classify as Noun */
+[a-zA-Z]+ { 
+    printf("%s : NOUN\n", yytext); 
+}
+
+ /* Match newline to exit */
+\n { 
+    return 0; 
+}
+
+ /* Ignore any other punctuation/symbols */
+. { 
+    /* Ignore */ 
+}
+
+%%
+
+/* 
+ * USER CODE SECTION 
+ */
+
+/* yywrap is called when end of file is reached. Return 1 implies we are done. */
+int yywrap() {
+    return 1;
+}
+
+int main() {
+    printf("Enter an English sentence: ");
+    yylex(); // Starts the lexical analysis process
+    return 0;
+}
+
+---------------------------------------------------------------------------
+4. COMPILATION & EXECUTION PROCESS
+---------------------------------------------------------------------------
+Open your terminal (Command Prompt, PowerShell, or bash) and follow these steps:
+
+STEP 1: Generate the C code using Flex
+Run the following command:
+> flex pos.l
+
+(This will read your 'pos.l' file and automatically generate a C file named 'lex.yy.c').
+
+STEP 2: Compile the generated C code using GCC
+Run the following command:
+> gcc lex.yy.c -o pos.exe
+
+(This compiles 'lex.yy.c' and creates an executable file named 'pos.exe').
+*Note for Linux users: use `gcc lex.yy.c -o pos`
+
+STEP 3: Run the executable
+Run the following command:
+> .\pos.exe
+
+(The program will prompt you with "Enter an English sentence: ").
+
+---------------------------------------------------------------------------
+5. EXPECTED OUTPUT
+---------------------------------------------------------------------------
+Enter an English sentence: he is a good boy
+he : PRONOUN
+is : VERB
+a : NOUN
+good : ADJECTIVE
+boy : NOUN
